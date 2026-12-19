@@ -221,7 +221,7 @@ function renderHome() {
     '<span class="desc">' + m.desc + '</span></span></span></button>').join('');
   screen(
     topbar(brand(), pill(num(ALL.length) + ' سؤال') + (window.ACC ? ACC.chip() : '')) +
-    '<div class="hero"><h1>امسح. اكشف.<br>واضحك.</h1><div class="sub">' + num(ALL.length) + ' سؤال مصري في أربع ألعاب</div></div>' +
+    '<div class="hero"><h1>امسح. اكشف.<br>واضحك.</h1><div class="sub">' + num(ALL.length) + ' سؤال مصري في ' + num(MODES.length) + ' ألعاب</div></div>' +
     '<div class="chips">' + chips + '</div>' +
     '<div class="modes">' + cards + '</div>' +
     '<div class="installbox">' +
