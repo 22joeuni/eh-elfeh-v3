@@ -50,9 +50,11 @@
     screen(
       topbar(back(), pill('حساب جديد')) +
       '<h1>مين معانا؟</h1>' +
-      '<p class="lede">اسمك ورقم موبايلك وبس. مفيش باسورد.</p>' +
+      '<p class="lede">اسمك ورقم موبايلك ورقم سري ٤ أرقام.</p>' +
       '<div class="field"><label>الاسم</label><input id="acc-un" type="text" maxlength="24" placeholder="اسمك في اللعبة" autocomplete="nickname"></div>' +
       '<div class="field"><label>رقم الموبايل</label><input id="acc-ph" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel"></div>' +
+      '<div class="field"><label>رقم سري ٤ أرقام</label><input id="acc-pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" dir="ltr" style="letter-spacing:10px;text-align:center;font-size:22px" autocomplete="off"></div>' +
+      '<p class="lede" style="font-size:13px">أول مرة تختار الرقم السري بنفسك، وبعد كده بتدخل بيه. مش بنبعته على الموبايل.</p>' +
       '<div id="acc-err" class="lede" style="color:var(--red);min-height:20px"></div>' +
       '<button class="btn primary" data-act="acc-save" style="margin-top:6px">يلا</button>'
     );
@@ -61,19 +63,28 @@
   function savePlayer() {
     var un = (document.getElementById('acc-un') || {}).value || '';
     var ph = (document.getElementById('acc-ph') || {}).value || '';
+    var pin = (document.getElementById('acc-pin') || {}).value || '';
     var err = document.getElementById('acc-err');
-    un = un.trim(); ph = ph.trim();
+    un = un.trim(); ph = ph.trim(); pin = pin.replace(/\D/g, '');
     if (un.length < 2) { if (err) err.textContent = 'اكتب اسمك (حرفين على الأقل)'; return; }
     if (ph.replace(/\D/g, '').length < 8) { if (err) err.textContent = 'اكتب رقم موبايل صح'; return; }
+    if (!/^[0-9]{4}$/.test(pin)) { if (err) err.textContent = 'الرقم السري ٤ أرقام'; return; }
     if (err) err.textContent = '';
-    rpc('player_upsert', { p_username: un, p_phone: ph }).then(function (d) {
+    rpc('player_login', { p_username: un, p_phone: ph, p_pin: pin }).then(function (d) {
       if (!d.ok) {
-        var m = { username_taken: 'الاسم ده متاخد، جرب اسم تاني', bad_phone: 'رقم الموبايل مش صح', bad_username: 'اكتب اسمك' }[d.error] || 'مش عارف أسجلك';
+        var m = {
+          username_taken: 'الاسم ده متاخد، جرب اسم تاني',
+          bad_phone: 'رقم الموبايل مش صح',
+          bad_username: 'اكتب اسمك',
+          bad_pin: 'الرقم السري ٤ أرقام',
+          wrong_pin: 'الرقم السري غلط'
+        }[d.error] || 'مش عارف أسجلك';
         if (err) err.textContent = m;
         return;
       }
       A.player = d.player;
       save();
+      if (d.pin_created) toast2('اتحفظ رقمك السري');
       renderGroups();
     }).catch(function (e) { if (err) err.textContent = e.message; });
   }
@@ -155,6 +166,8 @@
       '<div class="btnrow" style="margin-top:14px">' +
       '<button class="btn primary" data-act="home">العب</button>' +
       '<button class="btn ghost" data-act="acc-switch">شلة تانية</button></div>' +
+      '<div class="btnrow" style="margin-top:10px">' +
+      '<button class="btn ghost" data-act="acc-leave" style="color:var(--red)">اطلع من الشلة</button></div>' +
       '<p class="foot" style="margin-top:12px"><button class="btn ghost" data-act="acc-out">خروج من الحساب</button></p>');
     loadBoard();
   }
@@ -200,6 +213,33 @@
     }).catch(function () {});
   }
 
+  function leaveGroup() {
+    if (!A.player || !A.group) return;
+    var g = A.group;
+    var box = document.createElement('div');
+    box.className = 'sheet';
+    box.innerHTML = '<div class="inner">' +
+      '<h1 style="margin-top:0">تطلع من ' + esc(g.name) + '؟</h1>' +
+      '<p class="lede">هتتشال من الشلة والترتيب، ولو عايز ترجع تاني هتحتاج الكود من حد فيها.</p>' +
+      '<div id="lv-err" class="lede" style="color:var(--red);min-height:18px"></div>' +
+      '<div class="btnrow"><button class="btn ghost" id="lv-no">لا</button>' +
+      '<button class="btn primary" id="lv-yes">اطلع</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
+    var no = box.querySelector('#lv-no');
+    no.onclick = function () { box.remove(); };
+    box.querySelector('#lv-yes').onclick = function () {
+      var btn = this; btn.disabled = true; btn.textContent = '...';
+      rpc('group_leave', { p_player: A.player.id, p_group: g.id }).then(function (d) {
+        if (!d.ok) { box.querySelector('#lv-err').textContent = 'مش عارف أطلعك، جرب تاني'; btn.disabled = false; btn.textContent = 'اطلع'; return; }
+        box.remove();
+        A.group = null; save();
+        renderGroups();
+        toast2(d.removed_group ? 'طلع، والشلة اتقفلت لأنها فضيت' : 'طلعت من الشلة');
+      }).catch(function (e) { box.querySelector('#lv-err').textContent = e.message; btn.disabled = false; btn.textContent = 'اطلع'; });
+    };
+  }
+
   function onAction(act, el) {
     if (act === 'account') { open(); return true; }
     if (act === 'acc-save') { savePlayer(); return true; }
@@ -212,6 +252,7 @@
       save(); renderGroupHome(); return true;
     }
     if (act === 'acc-switch') { A.group = null; save(); renderGroups(); return true; }
+    if (act === 'acc-leave') { leaveGroup(); return true; }
     if (act === 'acc-out') {
       A.player = null; A.group = null; save();
       if (typeof renderHome === 'function') renderHome();
