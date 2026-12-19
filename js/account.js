@@ -34,9 +34,82 @@
   function toast2(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) {} }
   function back() { return '<button class="back" data-act="home">‹ الرئيسية</button>'; }
 
+  /* ---------- لينك الدعوة (?join=CODE) ---------- */
+  var PENDING_JOIN = null;
+
+  function gameBase() {
+    var u = location.origin + location.pathname;
+    return u.replace(/index\.html?$/i, '');
+  }
+  function inviteLink(code) {
+    return gameBase() + '?join=' + encodeURIComponent(code || '');
+  }
+  function readJoinParam() {
+    var code = '';
+    try {
+      var m = /[?&]join=([^&#]*)/.exec(location.search || '');
+      if (m) code = decodeURIComponent(m[1] || '');
+    } catch (e) { code = ''; }
+    code = (code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+    if (!code) return;
+    PENDING_JOIN = code;
+    try { if (history.replaceState) history.replaceState(null, '', gameBase()); } catch (e) {}
+  }
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(t, cb) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { cb(true); }, function () { cb(fallbackCopy(t)); });
+        return;
+      }
+    } catch (e) {}
+    cb(fallbackCopy(t));
+  }
+  function linkSheet(link, msg) {
+    var box = document.createElement('div');
+    box.className = 'sheet';
+    box.innerHTML = '<div class="inner">' +
+      '<h1 style="margin-top:0">لينك الدعوة</h1>' +
+      '<p class="lede">' + esc(msg) + '</p>' +
+      '<div class="field"><input id="lnk-txt" type="text" dir="ltr" readonly value="' + esc(link) + '" style="font-size:13px"></div>' +
+      '<div class="btnrow"><button class="btn ghost" id="lnk-close">تمام</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
+    box.querySelector('#lnk-close').onclick = function () { box.remove(); };
+    var inp = box.querySelector('#lnk-txt');
+    try { inp.focus(); inp.select(); } catch (e) {}
+  }
+  function doCopyLink() {
+    if (!A.group) return;
+    var link = inviteLink(A.group.code);
+    copyText(link, function (ok) {
+      if (ok) toast2('اتنسخ اللينك — ابعته لأصحابك');
+      else linkSheet(link, 'مش عارف أنسخ لوحده — علّم على اللينك وانسخه.');
+    });
+  }
+  function doWaLink() {
+    if (!A.group) return;
+    var link = inviteLink(A.group.code);
+    var msg = 'تعالى نلعب «ايه الإفيه» 🎭\nشلة: ' + A.group.name + '\n' + link;
+    var w = null;
+    try { w = window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); } catch (e) {}
+    if (!w) linkSheet(link, 'افتح واتساب وابعت اللينك ده.');
+  }
+
   /* ---------- شاشة الحساب ---------- */
   function open() {
     if (!A.player) return renderForm();
+    if (PENDING_JOIN) return renderJoin(PENDING_JOIN);
     if (!A.group) return renderGroups();
     return renderGroupHome();
   }
@@ -51,6 +124,7 @@
       topbar(back(), pill('حساب جديد')) +
       '<h1>مين معانا؟</h1>' +
       '<p class="lede">اسمك ورقم موبايلك ورقم سري ٤ أرقام.</p>' +
+      (PENDING_JOIN ? '<p class="lede" style="color:var(--teal);font-weight:700">داخل على شلة بالكود <b dir="ltr">' + esc(PENDING_JOIN) + '</b> — كمّل بياناتك وهتدخل على طول.</p>' : '') +
       '<div class="field"><label>الاسم</label><input id="acc-un" type="text" maxlength="24" placeholder="اسمك في اللعبة" autocomplete="nickname"></div>' +
       '<div class="field"><label>رقم الموبايل</label><input id="acc-ph" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel"></div>' +
       '<div class="field"><label>رقم سري ٤ أرقام</label><input id="acc-pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" dir="ltr" style="letter-spacing:10px;text-align:center;font-size:22px" autocomplete="off"></div>' +
@@ -85,7 +159,7 @@
       A.player = d.player;
       save();
       if (d.pin_created) toast2('اتحفظ رقمك السري');
-      renderGroups();
+      if (PENDING_JOIN) renderJoin(PENDING_JOIN); else renderGroups();
     }).catch(function (e) { if (err) err.textContent = e.message; });
   }
 
@@ -124,15 +198,36 @@
     );
   }
 
-  function renderJoin() {
+  function renderJoin(preset) {
+    var code = (preset || '').toUpperCase();
     screen(
       topbar(back(), pill('كود الشلة')) +
-      '<h1>اكتب الكود</h1>' +
+      '<h1>' + (code ? 'هتدخل شلة؟' : 'اكتب الكود') + '</h1>' +
       '<p class="lede">الكود ٦ حروف/أرقام.</p>' +
-      '<div class="field"><label>كود الشلة</label><input id="grp-code" type="text" maxlength="6" dir="ltr" style="text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:24px" placeholder="ABC123"></div>' +
+      (code ? '<p class="lede" id="grp-look" style="min-height:22px;font-weight:700">بيدور على الشلة…</p>' : '') +
+      '<div class="field"><label>كود الشلة</label><input id="grp-code" type="text" maxlength="6" dir="ltr" value="' + esc(code) + '" style="text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:24px" placeholder="ABC123"></div>' +
       '<div id="acc-err" class="lede" style="color:var(--red);min-height:20px"></div>' +
-      '<button class="btn primary" data-act="acc-dojoin">ادخل</button>'
+      '<button class="btn primary" data-act="acc-dojoin">ادخل</button>' +
+      (code ? '<p class="foot" style="margin-top:12px"><button class="btn ghost" data-act="acc-canceljoin">مش عايز أدخل شلة</button></p>' : '')
     );
+    if (code) lookupCode(code);
+  }
+
+  function lookupCode(code) {
+    rpc('group_by_code', { p_code: code }).then(function (d) {
+      var el = document.getElementById('grp-look');
+      if (!el) return;
+      if (d && d.ok && d.group) {
+        el.style.color = 'var(--teal)';
+        el.textContent = 'هتدخل شلة «' + d.group.name + '» — ' + num(d.group.members) + ' عضو';
+      } else {
+        el.style.color = 'var(--red)';
+        el.textContent = 'مفيش شلة بالكود ده — يمكن الكود غلط أو الشلة اتقفلت.';
+      }
+    }).catch(function () {
+      var el = document.getElementById('grp-look');
+      if (el) el.textContent = '';
+    });
   }
 
   function makeGroup() {
@@ -150,8 +245,14 @@
     var err = document.getElementById('acc-err');
     if (cd.length < 4) { if (err) err.textContent = 'اكتب الكود كامل'; return; }
     rpc('group_join', { p_player: A.player.id, p_code: cd }).then(function (d) {
-      if (!d.ok) { if (err) err.textContent = d.error === 'no_group' ? 'مفيش شلة بالكود ده' : 'مش عارف أدخلك'; return; }
-      A.group = d.group; save(); renderGroupHome();
+      if (!d.ok) {
+        if (err) err.textContent = d.error === 'no_group'
+          ? 'مفيش شلة بالكود ده — اتأكد من الكود أو اطلب لينك جديد من صاحب الشلة'
+          : (d.error === 'no_player' ? 'ادخل بحسابك الأول' : 'مش عارف أدخلك، جرب تاني');
+        return;
+      }
+      A.group = d.group; PENDING_JOIN = null; save(); renderGroupHome();
+      toast2('دخلت شلة ' + d.group.name);
     }).catch(function (e) { if (err) err.textContent = e.message; });
   }
 
@@ -161,7 +262,10 @@
     var head = topbar(back(), pill(g.code));
     screen(head + '<h1>' + esc(g.name) + '</h1>' +
       '<p class="lede">كود الشلة: <b dir="ltr" style="font-size:19px;letter-spacing:2px">' + esc(g.code) + '</b> — ابعته لأصحابك يدخلوا بيه.</p>' +
-      '<h2 style="margin:6px 0">الترتيب</h2>' +
+      '<div class="btnrow" style="margin-top:4px">' +
+      '<button class="btn primary" data-act="acc-copy">🔗 انسخ لينك الدعوة</button>' +
+      '<button class="btn ghost" data-act="acc-wa">📤 ابعتها واتساب</button></div>' +
+      '<h2 style="margin:14px 0 6px">الترتيب</h2>' +
       '<div id="acc-board" class="board"><p class="lede">بيحمّل…</p></div>' +
       '<div class="btnrow" style="margin-top:14px">' +
       '<button class="btn primary" data-act="home">العب</button>' +
@@ -251,6 +355,9 @@
       A.group = { id: el.dataset.id, name: el.dataset.name, code: el.dataset.code };
       save(); renderGroupHome(); return true;
     }
+    if (act === 'acc-copy') { doCopyLink(); return true; }
+    if (act === 'acc-wa') { doWaLink(); return true; }
+    if (act === 'acc-canceljoin') { PENDING_JOIN = null; if (A.group) renderGroupHome(); else renderGroups(); return true; }
     if (act === 'acc-switch') { A.group = null; save(); renderGroups(); return true; }
     if (act === 'acc-leave') { leaveGroup(); return true; }
     if (act === 'acc-out') {
@@ -261,6 +368,7 @@
     return false;
   }
 
+  readJoinParam();
   load();
   window.ACC = {
     chip: chip,
@@ -271,4 +379,11 @@
     player: function () { return A.player; },
     group: function () { return A.group; }
   };
+
+  /* لينك دعوة: افتح شاشة الانضمام لوحدها */
+  if (PENDING_JOIN) {
+    var kick = function () { setTimeout(function () { try { if (PENDING_JOIN) open(); } catch (e) {} }, 90); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kick);
+    else kick();
+  }
 })();
