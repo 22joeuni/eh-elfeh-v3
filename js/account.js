@@ -340,6 +340,8 @@
       '<p class="lede" style="font-size:13px">لو غيرت الموبايل، من دلوقتي بتدخل بالرقم الجديد، والقديم مبقاش يفتح حسابك.</p>' +
       '<div id="acc-err" class="lede" style="color:var(--red);min-height:20px"></div>' +
       '<button class="btn primary" data-act="acc-saveedit">احفظ</button>' +
+      '<div class="btnrow" style="margin-top:14px">' +
+      '<button class="btn ghost" data-act="acc-del" style="color:var(--red)">🗑 حذف حسابي</button></div>' +
       '<p class="foot" style="margin-top:12px"><button class="btn ghost" data-act="acc-backgrp">رجوع</button></p>'
     );
   }
@@ -406,6 +408,58 @@
     box.querySelector('#ed-ok').onclick = function () { box.remove(); open(); };
   }
 
+  /* ---------- حذف الحساب ---------- */
+  function confirmDelete() {
+    if (!A.player) return renderForm();
+    var box = document.createElement('div');
+    box.className = 'sheet';
+    box.innerHTML = '<div class="inner">' +
+      '<h1 style="margin-top:0">تحذف حسابك؟</h1>' +
+      '<p class="lede">هيتشال خالص:</p>' +
+      '<ol class="dellist" style="margin:0 0 10px;padding-inline-start:20px;font-weight:700;line-height:1.9">' +
+      '<li>الحساب بالاسم والرقم — وتقدر تعمل حساب جديد بنفس الاسم والرقم.</li>' +
+      '<li>نقطك وكل جلساتك المحفوظة في الشلة.</li>' +
+      '<li>عضويتك في الشلة — هتطلع منها، ولو كنت صاحبها الشلة نفسها بتفضل للباقين، ولو مافيش حد تاني فيها بتتقفل.</li>' +
+      '</ol>' +
+      '<p class="lede">الحذف مش بيرجع، ومش محتاج رقمك السري.</p>' +
+      '<div class="field"><label>اكتب «احذف» عشان تأكد</label><input id="del-word" type="text" placeholder="احذف" autocomplete="off"></div>' +
+      '<div id="del-err" class="lede" style="color:var(--red);min-height:18px"></div>' +
+      '<div class="btnrow"><button class="btn ghost" id="del-no">لا، خليه</button>' +
+      '<button class="btn primary" id="del-yes" disabled style="opacity:.5">احذف نهائيًا</button></div></div>';
+    document.body.appendChild(box);
+    var yes = box.querySelector('#del-yes');
+    var word = box.querySelector('#del-word');
+    var err = box.querySelector('#del-err');
+    word.oninput = function () {
+      var ok = word.value.trim() === 'احذف';
+      yes.disabled = !ok;
+      yes.style.opacity = ok ? '1' : '.5';
+    };
+    box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
+    box.querySelector('#del-no').onclick = function () { box.remove(); };
+    yes.onclick = function () {
+      if (word.value.trim() !== 'احذف') { err.textContent = 'اكتب «احذف» بالظبط'; return; }
+      var p = A.player;
+      yes.disabled = true; yes.textContent = '...';
+      rpc('player_delete', { p_player: p.id, p_phone: p.phone }).then(function (d) {
+        if (!d.ok) {
+          err.textContent = d.error === 'phone_mismatch'
+            ? 'رقم الموبايل مش مطابق للحساب — جرب تاني'
+            : 'مش عارف أحذف الحساب، جرب تاني';
+          yes.disabled = false; yes.textContent = 'احذف نهائيًا';
+          return;
+        }
+        box.remove();
+        A.player = null; A.group = null; save();
+        toast2('اتحذف حسابك');
+        if (typeof renderHome === 'function') renderHome();
+      }).catch(function (e) {
+        err.textContent = e.message;
+        yes.disabled = false; yes.textContent = 'احذف نهائيًا';
+      });
+    };
+  }
+
   function leaveGroup() {
     if (!A.player || !A.group) return;
     var g = A.group;
@@ -446,6 +500,7 @@
       save(); renderGroupHome(); return true;
     }
     if (act === 'acc-edit') { renderEdit(); return true; }
+    if (act === 'acc-del') { confirmDelete(); return true; }
     if (act === 'acc-saveedit') { doEdit(); return true; }
     if (act === 'acc-backgrp') { open(); return true; }
     if (act === 'acc-copy') { doCopyLink(); return true; }
