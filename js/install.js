@@ -90,7 +90,7 @@
     w.innerHTML =
       '<div class="isheet" role="dialog" aria-modal="true">' +
       '<h2>تحميل الـAPK</h2>' +
-      '<p class="isnote" style="margin-top:0">نسخة ' + APK.version + ' — نفس اللعبة كتطبيق أندرويد، بتشتغل من غير نت.</p>' +
+      '<p class="isnote" style="margin-top:0">نسخة ' + APK.version + ' — نفس اللعبة كتطبيق أندرويد — بتفتح على طول من غير متصفح.</p>' +
       '<a class="btn primary" href="' + APK.file + '" download style="margin-top:6px">نزّل الملف</a>' +
       '<p class="isnote">أندرويد بس. أول مرة الموبايل هيسألك تسمح بالتثبيت من مصدر غير معروف — اختار «السماح».</p>' +
       '<button class="btn ghost" type="button" id="isheet-ok">تمام</button>' +
