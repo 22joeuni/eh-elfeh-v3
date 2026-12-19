@@ -161,8 +161,10 @@
 
   function loadBoard() {
     if (!A.group) return;
-    get('group_ranking?select=username,points,games,best&group_id=eq.' + A.group.id + '&order=points.desc,username.asc')
+    var rank = [];
+    get('group_ranking?select=player_id,username,points,games,best&group_id=eq.' + A.group.id + '&order=points.desc,username.asc')
       .then(function (rows) {
+        rank = rows || [];
         var box = document.getElementById('acc-board');
         if (!box) return;
         if (!rows || !rows.length) { box.innerHTML = '<p class="lede">لسه محدش لعب.</p>'; return; }
@@ -178,7 +180,9 @@
         if (!box) return;
         var names = { single: 'سينجل', judge: 'حكم', pass: 'عالمكشوف', nowords: 'صوتك ميطلعش' };
         box.innerHTML += '<h2 style="margin:14px 0 6px;font-size:16px">آخر الجلسات</h2>' + res.map(function (r) {
-          var who = r.winner_name ? ('الكسبان: ' + esc(r.winner_name)) : (r.player_id ? 'جلسة فردية' : 'جلسة');
+          var pname = '';
+          for (var k = 0; k < rank.length; k++) { if (rank[k].player_id === r.player_id) pname = rank[k].username; }
+          var who = r.winner_name ? ('الكسبان: ' + esc(r.winner_name)) : (pname ? esc(pname) : 'جلسة');
           var pts = (r.points != null) ? (' — ' + num(r.points) + (r.total ? '/' + num(r.total) : '') + ' نقط') : '';
           return '<p class="lede" style="margin:2px 0">' + esc(names[r.mode] || r.mode) + ': ' + who + pts + '</p>';
         }).join('');
