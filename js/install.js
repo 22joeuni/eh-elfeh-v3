@@ -79,11 +79,25 @@
     ], '');
   }
 
+  /* ملف الـAPK والنسخة — لما تطلع نسخة جديدة غيّر السطرين دول وابعت الملف الجديد معاه */
+  var APK = { file: 'apk/eh-elfeh-1.0.0.apk', version: '1.0.0' };
+
   function apk() {
-    sheet('تحميل الـAPK', [
-      'النسخة اللي بتتحمّل على الموبايل كملف APK لسه مش جاهزة.',
-      'هتبقى متاحة قريب — لحد ساعتها استخدم «احفظ اللعبة على الهوم سكرين»، وبتشتغل زي التطبيق بالظبط.'
-    ], '');
+    var old = document.querySelector('.isheet-wrap');
+    if (old) old.remove();
+    var w = document.createElement('div');
+    w.className = 'isheet-wrap';
+    w.innerHTML =
+      '<div class="isheet" role="dialog" aria-modal="true">' +
+      '<h2>تحميل الـAPK</h2>' +
+      '<p class="isnote" style="margin-top:0">نسخة ' + APK.version + ' — نفس اللعبة كتطبيق أندرويد، بتشتغل من غير نت.</p>' +
+      '<a class="btn primary" href="' + APK.file + '" download style="margin-top:6px">نزّل الملف</a>' +
+      '<p class="isnote">أندرويد بس. أول مرة الموبايل هيسألك تسمح بالتثبيت من مصدر غير معروف — اختار «السماح».</p>' +
+      '<button class="btn ghost" type="button" id="isheet-ok">تمام</button>' +
+      '</div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function (e) { if (e.target === w) w.remove(); });
+    w.querySelector('#isheet-ok').addEventListener('click', function () { w.remove(); });
   }
 
   function handle(act) {
