@@ -226,7 +226,7 @@ function renderHome() {
     '<div class="modes">' + cards + '</div>' +
     '<div class="installbox">' +
     '<button class="btn primary" data-act="install">حفظ اللعبة على الهوم سكرين</button>' +
-    '<button class="btn ghost" data-act="apk">تحميل الـ APK <span class="soon">قريب</span></button>' +
+    '<button class="btn ghost" data-act="apk">تحميل الـAPK</button>' +
     '<p class="foot" style="margin-top:8px">اللعبة بتتثبّت زي أي تطبيق وبتشتغل أوفلاين.</p>' +
     '</div>' +
     '<p class="foot">أمثال وجمل وميمز. شغالة أوفلاين وبتتثبّت على الشاشة.<span class="ver">نسخة v0.3</span></p>',
