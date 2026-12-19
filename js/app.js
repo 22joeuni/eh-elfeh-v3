@@ -224,6 +224,11 @@ function renderHome() {
     '<div class="hero"><h1>امسح. اكشف.<br>واضحك.</h1><div class="sub">' + num(ALL.length) + ' سؤال مصري في أربع ألعاب</div></div>' +
     '<div class="chips">' + chips + '</div>' +
     '<div class="modes">' + cards + '</div>' +
+    '<div class="installbox">' +
+    '<button class="btn primary" data-act="install">حفظ اللعبة على الهوم سكرين</button>' +
+    '<button class="btn ghost" data-act="apk">تحميل الـ APK <span class="soon">قريب</span></button>' +
+    '<p class="foot" style="margin-top:8px">اللعبة بتتثبّت زي أي تطبيق وبتشتغل أوفلاين.</p>' +
+    '</div>' +
     '<p class="foot">أمثال وجمل وميمز. شغالة أوفلاين وبتتثبّت على الشاشة.<span class="ver">نسخة v0.3</span></p>',
     true
   );
@@ -671,6 +676,7 @@ function onClick(e) {
   if (!el) return;
   if (window.SFX) window.SFX.unlock();
   const act = el.dataset.act;
+  if (window.INSTALL && INSTALL.handle(act)) return;
   if (window.ACC && ACC.handle(act, el)) return;
   switch (act) {
     case 'sound': toggleSound(); return;
