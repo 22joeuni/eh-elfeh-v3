@@ -128,7 +128,7 @@ function soundBtn() {
   const m = window.SFX && window.SFX.isMuted();
   return '<button class="soundbtn" id="sndbtn" data-act="sound" aria-label="' + (m ? 'شغّل الصوت' : 'اقفل الصوت') + '">' + (m ? 'صامت' : 'صوت') + '</button>';
 }
-function brand() { return '<div class="brand">ايه <em>الإفيه</em></div>'; }
+function brand() { return '<div class="brand"><img class="brand-mark" src="icons/logo.svg" alt="" width="32" height="32">ايه <em>الإفيه</em></div>'; }
 function backBtn() { return '<button class="back" data-act="home">‹ الرئيسية</button>'; }
 function pill(txt, cls) { return '<span class="pill' + (cls ? ' ' + cls : '') + '">' + txt + '</span>'; }
 function topbar(right, left) { return '<div class="topbar"><div>' + (right || brand()) + '</div><div>' + (left || '') + '</div></div>'; }
