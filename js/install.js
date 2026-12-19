@@ -21,6 +21,7 @@
   });
   window.addEventListener('appinstalled', function () {
     DEF = null;
+    try { if (window.STATS) STATS.install(); } catch (err) {}
     try { toast('تمام — اللعبة بقت على الشاشة الرئيسية'); } catch (err) {}
   });
 
@@ -48,7 +49,10 @@
       try { d.prompt(); } catch (e) {}
       if (d.userChoice && d.userChoice.then) {
         d.userChoice.then(function (r) {
-          if (r && r.outcome === 'accepted') { try { toast('تمام — اللعبة بقت على الشاشة الرئيسية'); } catch (e) {} }
+          if (r && r.outcome === 'accepted') {
+            try { if (window.STATS) STATS.install(); } catch (e) {}
+            try { toast('تمام — اللعبة بقت على الشاشة الرئيسية'); } catch (e) {}
+          }
         }).catch(function () {});
       }
       return;
