@@ -100,7 +100,7 @@
   function doWaLink() {
     if (!A.group) return;
     var link = inviteLink(A.group.code);
-    var msg = 'تعالى نلعب «ايه الإفيه» 🎭\nشلة: ' + A.group.name + '\n' + link;
+    var msg = 'تعالى نلعب ايه الإفيه\nشلة: ' + A.group.name + '\n' + link;
     var w = null;
     try { w = window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); } catch (e) {}
     if (!w) linkSheet(link, 'افتح واتساب وابعت اللينك ده.');
