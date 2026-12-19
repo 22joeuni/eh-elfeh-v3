@@ -261,9 +261,10 @@
     var g = A.group;
     var head = topbar(back(), pill(g.code));
     screen(head + '<h1>' + esc(g.name) + '</h1>' +
-      '<p class="lede">كود الشلة: <b dir="ltr" style="font-size:19px;letter-spacing:2px">' + esc(g.code) + '</b> — ابعته لأصحابك يدخلوا بيه.</p>' +
-      '<div class="btnrow" style="margin-top:4px">' +
-      '<button class="btn primary" data-act="acc-copy">🔗 انسخ لينك الدعوة</button>' +
+      '<p class="lede">كود الشلة: <b dir="ltr" style="font-size:19px;letter-spacing:2px">' + esc(g.code) + '</b></p>' +
+      '<div style="margin-top:6px">' +
+      '<button class="btn primary" data-act="acc-copy">🔗 انسخ لينك الدعوة</button></div>' +
+      '<div style="margin-top:10px">' +
       '<button class="btn ghost" data-act="acc-wa">📤 ابعتها واتساب</button></div>' +
       '<h2 style="margin:14px 0 6px">الترتيب</h2>' +
       '<div id="acc-board" class="board"><p class="lede">بيحمّل…</p></div>' +
