@@ -204,8 +204,7 @@ const MODES = [
   { key: 'single', cls: 'm1', n: '١', ico: '', name: 'سينجل بائس', desc: 'لوحدك مع الموبايل. اكتب إجابتك واللعبة هتصحّحها.' },
   { key: 'judge', cls: 'm2', n: '٢', ico: '', name: 'الحكم نو فير', desc: 'انت الحكم. بتقرا السؤال والإجابة، وبتقرر مين عرف.' },
   { key: 'pass', cls: 'm3', n: '٣', ico: '', name: 'عالمكشوف', desc: 'الموبايل بيلف. كل واحد يمسح بإيده ويكشف إجابته.' },
-  { key: 'nowords', cls: 'm4', n: '٤', ico: '', name: 'صوتك ميطلعش', desc: 'فريقين. شرح بالإيماء بس، والوقت بيجري.' },
-  { key: 'voice', cls: 'm5', n: '٥', ico: '', name: 'علي صوتك', desc: 'إجابتك بالصوت. أعلى صوت = نقط أكتر، وتايمر لكل سؤال.' }
+  { key: 'nowords', cls: 'm4', n: '٤', ico: '', name: 'صوتك ميطلعش', desc: 'فريقين. شرح بالإيماء بس، والوقت بيجري.' }
 ];
 
 function renderHome() {
@@ -225,12 +224,9 @@ function renderHome() {
     '<div class="hero"><h1>امسح. اكشف.<br>واضحك.</h1><div class="sub">' + num(ALL.length) + ' سؤال مصري في أربع ألعاب</div></div>' +
     '<div class="chips">' + chips + '</div>' +
     '<div class="modes">' + cards + '</div>' +
-    '<h2 class="homeh">الشلل — آخر ٧ أيام</h2>' +
-    '<div id="weekly-board" class="board"><p class="lede">بيحمّل…</p></div>' +
     '<p class="foot">أمثال وجمل وميمز. شغالة أوفلاين وبتتثبّت على الشاشة.<span class="ver">نسخة v0.3</span></p>',
     true
   );
-  if (window.ACC && ACC.weekly) { try { ACC.weekly(); } catch (e) {} }
 }
 
 /* ---------- كارت السؤال ---------- */
@@ -667,7 +663,6 @@ function playVideo(el) {
 }
 function goHome() {
   clearInterval(S.timer); S.timer = null; unlockScreen();
-  if (window.VOICE) { try { VOICE.stop(); } catch (e) {} }
   renderHome();
 }
 function onClick(e) {
@@ -676,7 +671,6 @@ function onClick(e) {
   if (!el) return;
   if (window.SFX) window.SFX.unlock();
   const act = el.dataset.act;
-  if (window.VOICE && VOICE.handle(act, el)) return;
   if (window.ACC && ACC.handle(act, el)) return;
   switch (act) {
     case 'sound': toggleSound(); return;
@@ -690,7 +684,6 @@ function onClick(e) {
       else if (m === 'judge') startJudge();
       else if (m === 'pass') startPass();
       else if (m === 'nowords') startNoWords();
-      else if (m === 'voice') { if (window.VOICE) VOICE.start(); }
       return;
     }
     case 'play': playVideo(el); return;
