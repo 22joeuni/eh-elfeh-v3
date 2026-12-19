@@ -397,12 +397,12 @@
 
   function editDone(changed, phoneChanged) {
     var box = document.createElement('div');
-    box.className = 'sheet';
-    box.innerHTML = '<div class="inner">' +
-      '<h1 style="margin-top:0">اتحفظ</h1>' +
+    box.className = 'isheet-wrap';
+    box.innerHTML = '<div class="isheet" role="dialog" aria-modal="true">' +
+      '<h2>اتحفظ</h2>' +
       '<p class="lede">اتغير: ' + esc(changed.join(' و ')) + '.</p>' +
       (phoneChanged ? '<p class="lede" style="font-weight:700">من دلوقتي بتدخل برقم ' + esc(A.player.phone) + ' — الرقم القديم مبقاش يفتح حسابك.</p>' : '') +
-      '<div class="btnrow"><button class="btn primary" id="ed-ok">تمام</button></div></div>';
+      '<button class="btn primary" id="ed-ok">تمام</button></div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
     box.querySelector('#ed-ok').onclick = function () { box.remove(); open(); };
@@ -412,9 +412,9 @@
   function confirmDelete() {
     if (!A.player) return renderForm();
     var box = document.createElement('div');
-    box.className = 'sheet';
-    box.innerHTML = '<div class="inner">' +
-      '<h1 style="margin-top:0">تحذف حسابك؟</h1>' +
+    box.className = 'isheet-wrap';
+    box.innerHTML = '<div class="isheet" role="dialog" aria-modal="true">' +
+      '<h2>تحذف حسابك؟</h2>' +
       '<p class="lede">هيتشال خالص:</p>' +
       '<ol class="dellist" style="margin:0 0 10px;padding-inline-start:20px;font-weight:700;line-height:1.9">' +
       '<li>الحساب بالاسم والرقم — وتقدر تعمل حساب جديد بنفس الاسم والرقم.</li>' +
@@ -424,8 +424,8 @@
       '<p class="lede">الحذف مش بيرجع، ومش محتاج رقمك السري.</p>' +
       '<div class="field"><label>اكتب «احذف» عشان تأكد</label><input id="del-word" type="text" placeholder="احذف" autocomplete="off"></div>' +
       '<div id="del-err" class="lede" style="color:var(--red);min-height:18px"></div>' +
-      '<div class="btnrow"><button class="btn ghost" id="del-no">لا، خليه</button>' +
-      '<button class="btn primary" id="del-yes" disabled style="opacity:.5">احذف نهائيًا</button></div></div>';
+      '<button class="btn primary" id="del-yes" disabled style="opacity:.5;margin-top:4px">احذف نهائيًا</button>' +
+      '<button class="btn ghost" id="del-no" style="margin-top:8px">لا، خليه</button></div>';
     document.body.appendChild(box);
     var yes = box.querySelector('#del-yes');
     var word = box.querySelector('#del-word');
