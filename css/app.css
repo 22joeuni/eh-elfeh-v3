@@ -82,6 +82,7 @@ h1{font-family:Baloo;font-size:38px;line-height:1.42;margin:6px 0 0;padding-top:
 .m2 .band{background:var(--teal)}
 .m3 .band{background:var(--ochre);color:var(--ink)}
 .m4 .band{background:var(--ink)}
+.m5 .band{background:var(--red);color:var(--paper2)}
 .foot{color:var(--dim);font-size:12.5px;line-height:1.7;text-align:center;margin:auto 0 0;padding-top:14px;font-weight:900}
 .foot .ver{display:block;margin-top:6px;font-size:11px;font-weight:700;opacity:.6;letter-spacing:.06em}
 
@@ -284,3 +285,15 @@ h1{font-family:Baloo;font-size:38px;line-height:1.42;margin:6px 0 0;padding-top:
 .field label{display:block;font-size:14px;font-weight:900;color:var(--dim);margin-bottom:6px}
 .field input{width:100%;min-height:56px;padding:10px 14px;border:3px solid var(--ink);border-radius:8px;background:#FFFDF7;color:var(--ink);font-family:Cairo,system-ui,sans-serif;font-size:18px;font-weight:900}
 .field input:focus{outline:3px solid var(--ochre);outline-offset:1px}
+
+/* ---------- علي صوتك ---------- */
+.homeh{margin:18px 0 8px;font-size:18px}
+.vmeter{height:22px;border:3px solid var(--ink);border-radius:8px;background:#FFFDF7;overflow:hidden;margin:10px 0 8px}
+.vmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--ochre),var(--red));transition:width .08s linear}
+.vtime{height:12px;border:3px solid var(--ink);border-radius:8px;background:#FFFDF7;overflow:hidden;margin:0 0 10px}
+.vtime i{display:block;height:100%;width:100%;background:var(--teal);transition:width .1s linear}
+.vpts{font-family:Baloo;font-size:26px;font-weight:700;text-align:center;color:var(--ink)}
+.micnote{border:3px solid var(--ink);border-radius:8px;background:#FFFDF7;padding:10px 14px;font-size:15px;line-height:1.7;margin-top:10px}
+.vres{margin:6px 0 10px}
+.vres.good{color:var(--teal)}
+.vres.bad{color:var(--red)}

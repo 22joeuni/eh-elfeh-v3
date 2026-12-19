@@ -261,12 +261,45 @@
     return false;
   }
 
+  /* داشبورد الشلل — آخر ٧ أيام */
+  function weekly() {
+    var box = document.getElementById('weekly-board');
+    if (!box) return;
+    var since = new Date(Date.now() - 7 * 864e5).toISOString();
+    var gs = [];
+    get('groups?select=id,name,code').then(function (g) {
+      gs = g || [];
+      return get('game_results?select=group_id,points&played_at=gte.' + encodeURIComponent(since));
+    }).then(function (rows) {
+      rows = rows || [];
+      var agg = {}, cnt = {};
+      rows.forEach(function (r) {
+        if (!r.group_id) return;
+        agg[r.group_id] = (agg[r.group_id] || 0) + (r.points || 0);
+        cnt[r.group_id] = (cnt[r.group_id] || 0) + 1;
+      });
+      var list = gs.map(function (g) { return { g: g, pts: agg[g.id] || 0, n: cnt[g.id] || 0 }; })
+        .sort(function (a, b) { return b.pts - a.pts || b.n - a.n; });
+      var b2 = document.getElementById('weekly-board');
+      if (!b2) return;
+      if (!list.length) { b2.innerHTML = '<p class="lede">لسه مفيش شلل.</p>'; return; }
+      b2.innerHTML = list.slice(0, 10).map(function (x, i) {
+        return '<div class="row' + (i === 0 && x.pts > 0 ? ' win' : '') + '"><span>' + num(i + 1) + '. ' + esc(x.g.name) + '</span><b>' + num(x.pts) + '</b></div>';
+      }).join('') + '<p class="lede" style="margin-top:6px;font-size:12px">نقط الشلل في آخر ٧ أيام، وبتتحدث كل أسبوع.</p>';
+    }).catch(function () {
+      var b3 = document.getElementById('weekly-board');
+      if (b3) b3.innerHTML = '<p class="lede">الداشبورد محتاج نت.</p>';
+    });
+  }
+
   load();
   window.ACC = {
     chip: chip,
     open: open,
     handle: onAction,
     singleEnd: function (score, target) { record('single', score, target, null); },
+    voiceEnd: function (points, total) { record('voice', points, total, null); },
+    weekly: weekly,
     groupEnd: function (mode, winner) { record(mode || 'group', null, null, winner); },
     player: function () { return A.player; },
     group: function () { return A.group; }

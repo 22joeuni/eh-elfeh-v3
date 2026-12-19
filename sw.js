@@ -1,5 +1,6 @@
-const CACHE = 'eh-elfeh-v0.3-c5';
-const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/content.js', 'js/remote.js', 'js/sound.js', 'js/account.js', 'manifest.webmanifest',
+const CACHE = 'eh-elfeh-v0.3-c6';
+const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/content.js', 'js/remote.js', 'js/sound.js', 'js/account.js',
+  'js/voice.js', 'manifest.webmanifest',
   'fonts/baloo-ar.woff2', 'fonts/cairo-ar.woff2',
   'icons/logo.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'media/m1-q.jpg', 'media/m2-q.jpg', 'media/m3-q.jpg', 'media/m4-q.jpg', 'media/m5-q.jpg', 'media/m6-q.jpg', 'media/m7-q.jpg',
