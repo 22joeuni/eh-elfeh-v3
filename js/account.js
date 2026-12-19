@@ -182,6 +182,8 @@
         '<div class="btnrow" style="margin-top:10px">' +
         '<button class="btn primary" data-act="acc-new">شلة جديدة</button>' +
         '<button class="btn ghost" data-act="acc-join">عندي كود</button></div>' +
+        '<div class="btnrow" style="margin-top:10px">' +
+        '<button class="btn ghost" data-act="acc-edit">✏️ تعديل بياناتي</button></div>' +
         '<p class="foot" style="margin-top:14px"><button class="btn ghost" data-act="acc-out">خروج من الحساب</button></p>'
       );
     }).catch(function () {
@@ -274,6 +276,8 @@
       '<button class="btn primary" data-act="home">العب</button>' +
       '<button class="btn ghost" data-act="acc-switch">شلة تانية</button></div>' +
       '<div class="btnrow" style="margin-top:10px">' +
+      '<button class="btn ghost" data-act="acc-edit">✏️ تعديل بياناتي</button></div>' +
+      '<div class="btnrow" style="margin-top:10px">' +
       '<button class="btn ghost" data-act="acc-leave" style="color:var(--red)">اطلع من الشلة</button></div>' +
       '<p class="foot" style="margin-top:12px"><button class="btn ghost" data-act="acc-out">خروج من الحساب</button></p>');
     loadBoard();
@@ -320,6 +324,88 @@
     }).catch(function () {});
   }
 
+  /* ---------- تعديل بياناتي ---------- */
+  function renderEdit() {
+    var p = A.player || {};
+    var pinStyle = 'letter-spacing:10px;text-align:center;font-size:22px';
+    screen(
+      topbar(back(), pill('تعديل بياناتي')) +
+      '<h1>بياناتك</h1>' +
+      '<p class="lede">الاسم بيظهر في الترتيب. الموبايل هو اللي بتدخل بيه.</p>' +
+      '<div class="field"><label>الاسم</label><input id="ed-un" type="text" maxlength="24" value="' + esc(p.username || '') + '" autocomplete="nickname"></div>' +
+      '<div class="field"><label>رقم الموبايل</label><input id="ed-ph" type="tel" inputmode="tel" dir="ltr" value="' + esc(p.phone || '') + '" autocomplete="tel"></div>' +
+      '<div class="field"><label>الرقم السري الحالي (لازم)</label><input id="ed-pin" type="tel" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" style="' + pinStyle + '" autocomplete="off"></div>' +
+      '<div class="field"><label>رقم سري جديد (اختياري)</label><input id="ed-npin" type="tel" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" style="' + pinStyle + '" autocomplete="off"></div>' +
+      '<div class="field"><label>تأكيد الرقم السري الجديد</label><input id="ed-npin2" type="tel" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" style="' + pinStyle + '" autocomplete="off"></div>' +
+      '<p class="lede" style="font-size:13px">لو غيرت الموبايل، من دلوقتي بتدخل بالرقم الجديد، والقديم مبقاش يفتح حسابك.</p>' +
+      '<div id="acc-err" class="lede" style="color:var(--red);min-height:20px"></div>' +
+      '<button class="btn primary" data-act="acc-saveedit">احفظ</button>' +
+      '<p class="foot" style="margin-top:12px"><button class="btn ghost" data-act="acc-backgrp">رجوع</button></p>'
+    );
+  }
+
+  function doEdit() {
+    if (!A.player) return renderForm();
+    var val = function (id) { return ((document.getElementById(id) || {}).value || ''); };
+    var un = val('ed-un').trim();
+    var ph = val('ed-ph').trim();
+    var pin = val('ed-pin').replace(/\D/g, '');
+    var np = val('ed-npin').replace(/\D/g, '');
+    var np2 = val('ed-npin2').replace(/\D/g, '');
+    var err = document.getElementById('acc-err');
+    var bad = function (m) { if (err) err.textContent = m; };
+    if (un.length < 2) return bad('اكتب اسمك (حرفين على الأقل)');
+    if (ph.replace(/\D/g, '').length < 8) return bad('اكتب رقم موبايل صح');
+    if (!/^[0-9]{4}$/.test(pin)) return bad('اكتب الرقم السري الحالي (٤ أرقام)');
+    if (np || np2) {
+      if (!/^[0-9]{4}$/.test(np)) return bad('الرقم السري الجديد ٤ أرقام');
+      if (np !== np2) return bad('الرقم السري الجديد مش زي التأكيد');
+    }
+    if (err) err.textContent = '';
+    var btn = document.querySelector('[data-act=acc-saveedit]');
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    rpc('player_update', { p_player: A.player.id, p_pin: pin, p_username: un, p_phone: ph, p_new_pin: np || null }).then(function (d) {
+      if (!d.ok) {
+        var m = {
+          wrong_pin: 'الرقم السري الحالي غلط',
+          phone_taken: 'الرقم ده متسجل بحساب تاني',
+          username_taken: 'الاسم ده متاخد، جرب اسم تاني',
+          bad_phone: 'رقم الموبايل مش صح',
+          bad_username: 'اكتب اسمك',
+          bad_pin: 'الرقم السري الجديد ٤ أرقام',
+          no_player: 'مش لاقي حسابك',
+          no_pin: 'حسابك مش متسجل عليه رقم سري'
+        }[d.error] || 'مش عارف أحفظ التعديل';
+        bad(m);
+        if (btn) { btn.disabled = false; btn.textContent = 'احفظ'; }
+        return;
+      }
+      A.player = d.player; save();
+      if (d.nothing) { toast2('مفيش حاجة اتغيرت'); open(); return; }
+      var changed = [];
+      if (d.name_changed) changed.push('الاسم');
+      if (d.phone_changed) changed.push('الموبايل');
+      if (d.pin_changed) changed.push('الرقم السري');
+      editDone(changed, !!d.phone_changed);
+    }).catch(function (e) {
+      bad(e.message);
+      if (btn) { btn.disabled = false; btn.textContent = 'احفظ'; }
+    });
+  }
+
+  function editDone(changed, phoneChanged) {
+    var box = document.createElement('div');
+    box.className = 'sheet';
+    box.innerHTML = '<div class="inner">' +
+      '<h1 style="margin-top:0">اتحفظ</h1>' +
+      '<p class="lede">اتغير: ' + esc(changed.join(' و ')) + '.</p>' +
+      (phoneChanged ? '<p class="lede" style="font-weight:700">من دلوقتي بتدخل برقم ' + esc(A.player.phone) + ' — الرقم القديم مبقاش يفتح حسابك.</p>' : '') +
+      '<div class="btnrow"><button class="btn primary" id="ed-ok">تمام</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
+    box.querySelector('#ed-ok').onclick = function () { box.remove(); open(); };
+  }
+
   function leaveGroup() {
     if (!A.player || !A.group) return;
     var g = A.group;
@@ -359,6 +445,9 @@
       A.group = { id: el.dataset.id, name: el.dataset.name, code: el.dataset.code };
       save(); renderGroupHome(); return true;
     }
+    if (act === 'acc-edit') { renderEdit(); return true; }
+    if (act === 'acc-saveedit') { doEdit(); return true; }
+    if (act === 'acc-backgrp') { open(); return true; }
     if (act === 'acc-copy') { doCopyLink(); return true; }
     if (act === 'acc-wa') { doWaLink(); return true; }
     if (act === 'acc-canceljoin') { PENDING_JOIN = null; if (A.group) renderGroupHome(); else renderGroups(); return true; }
