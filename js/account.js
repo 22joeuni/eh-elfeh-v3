@@ -42,7 +42,9 @@
     return u.replace(/index\.html?$/i, '');
   }
   function inviteLink(code) {
-    return gameBase() + '?join=' + encodeURIComponent(code || '');
+    /* لينك الدعوة بيودّي دايمًا على النسخة اللايف (v0.3) مهما كانت النسخة اللي بتبعت */
+    var base = gameBase().replace(/\/eh-elfeh-v4\/?$/, '/eh-elfeh-v3/');
+    return base + '?join=' + encodeURIComponent(code || '');
   }
   function readJoinParam() {
     var code = '';
