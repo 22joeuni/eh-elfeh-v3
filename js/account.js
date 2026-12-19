@@ -345,6 +345,7 @@
   }
 
   function onAction(act, el) {
+    if (act === 'home') PENDING_JOIN = null;
     if (act === 'account') { open(); return true; }
     if (act === 'acc-save') { savePlayer(); return true; }
     if (act === 'acc-new') { renderNewGroup(); return true; }
@@ -380,10 +381,22 @@
     group: function () { return A.group; }
   };
 
-  /* لينك دعوة: افتح شاشة الانضمام لوحدها */
+  /* لينك دعوة: افتح شاشة الانضمام لوحدها، ولو الصفحة الرئيسية رجعت ترسم بعدنا نفتحها تاني */
+  function kickJoin() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (!PENDING_JOIN || tries > 14) { clearInterval(iv); return; }
+      if (document.getElementById('grp-code') || document.getElementById('acc-un')) { clearInterval(iv); return; }
+      try { open(); } catch (e) {}
+    }, 250);
+    setTimeout(function () {
+      if (document.getElementById('grp-code') || document.getElementById('acc-un')) return;
+      try { if (PENDING_JOIN) open(); } catch (e) {}
+    }, 40);
+  }
   if (PENDING_JOIN) {
-    var kick = function () { setTimeout(function () { try { if (PENDING_JOIN) open(); } catch (e) {} }, 90); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kick);
-    else kick();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kickJoin);
+    else kickJoin();
   }
 })();
